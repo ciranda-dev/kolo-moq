@@ -85,6 +85,7 @@ func TestRelayForwardedFetchDoesNotStallOthers(t *testing.T) {
 			}
 			gap = max(gap, time.Since(last))
 			if gap > 500*time.Millisecond {
+				skipEmulated(t, gap, 500*time.Millisecond)
 				t.Fatalf("the live track stalled %v behind another subscriber's fetches", gap)
 			}
 		})
@@ -220,6 +221,7 @@ func TestStalledStreamShortTurns(t *testing.T) {
 	slices.Sort(lat)
 	// A full turn is RequestTimeout/100 = 100 ms; a short one 1 ms.
 	if med := lat[len(lat)/2]; med > 20*time.Millisecond {
+		skipEmulated(t, med, 20*time.Millisecond)
 		t.Fatalf("median latency %v behind a stalled stream", med)
 	}
 }

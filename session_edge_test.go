@@ -174,7 +174,7 @@ func TestCloseRacesRequests(t *testing.T) {
 		p.server.Close()
 		wg.Wait()
 		for _, g := range strings.Split(stacks(), "\n\n") {
-			if strings.Contains(g, "kolo-moq") && !strings.Contains(g, "testing.tRunner") && !strings.Contains(g, "TestCloseRacesRequests") {
+			if ownGoroutine(g) && !strings.Contains(g, "testing.tRunner") && !strings.Contains(g, "TestCloseRacesRequests") {
 				t.Fatalf("iteration %d: a goroutine outlived Close:\n%s", i, g)
 			}
 		}

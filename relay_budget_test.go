@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/ciranda-dev/kolo-moq/internal/wire"
 )
@@ -361,13 +362,28 @@ func TestSessionBufferedBytesSubscriber(t *testing.T) {
 		}
 		return n > 0
 	})
-	var held int64
-	for _, sub := range subs {
-		sub.mu.Lock()
-		held += sub.bytes
-		sub.mu.Unlock()
+	// Objects still in flight move both counts, so they are compared once two polls in a row agree.
+	var got, held, last int64 = 0, 0, -1
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		held = 0
+		for _, sub := range subs {
+			sub.mu.Lock()
+			held += sub.bytes
+			sub.mu.Unlock()
+		}
+		got = p.client.buffered.Load()
+		if got == held && held == last {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("session counts %d bytes, subscriptions hold %d", got, held)
+		}
+		last = -1
+		if got == held {
+			last = held
+		}
 	}
-	if got := p.client.buffered.Load(); got != held || held > budget {
+	if held > budget {
 		t.Fatalf("session counts %d bytes, subscriptions hold %d, budget %d", got, held, budget)
 	}
 	for _, sub := range subs {

@@ -38,10 +38,23 @@ func checkLeaks(t *testing.T) {
 	})
 }
 
+// Function names, not file paths: a checkout under a folder named kolo-moq would match every dependency.
+func ownGoroutine(stack string) bool {
+	return strings.Contains(stack, "github.com/ciranda-dev/kolo-moq.") || strings.Contains(stack, "github.com/ciranda-dev/kolo-moq/")
+}
+
+// skipEmulated skips a missed latency bound where the CPU is emulated, unless it is missed threefold: a real breakage.
+func skipEmulated(t *testing.T, got, bound time.Duration) {
+	t.Helper()
+	if emulated() && got < 3*bound {
+		t.Skipf("%v over the %v bound: an x64 build emulated on Windows on Arm is too slow for it; use the arm64 build there", got, bound)
+	}
+}
+
 func filterStacks(all string) string {
 	var out []string
 	for _, g := range strings.Split(all, "\n\n") {
-		if strings.Contains(g, "kolo-moq") && !strings.Contains(g, "testing.tRunner") {
+		if ownGoroutine(g) && !strings.Contains(g, "testing.tRunner") {
 			out = append(out, g)
 		}
 	}
