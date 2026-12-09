@@ -144,9 +144,9 @@ Draft-22 is a moving draft, so a later draft will be a breaking change.
 
 | Platform | What was run |
 |---|---|
-| macOS (arm64) | `go test`, `go test -race` and the interop suite against a second draft-22 implementation pass |
-| Linux | `go vet` passes; tests not run |
-| Windows | `go vet` passes; tests not run |
+| macOS arm64 and x64 | `go vet`, `go test` and `go test -race` pass; on arm64 the interop suite against a second draft-22 implementation passes too |
+| Linux arm64 and x64 | `go vet` and `go test` pass, with `-race` on arm64 |
+| Windows arm64 and x64 | `go vet` and `go test` pass, with `-race` on x64; x64 ran emulated on Windows on Arm, where the latency bounds of the tests are three times looser |
 
 More: [guide](docs/guide.md), [limits](docs/limits.md), [protocol coverage](docs/protocol.md).
 
